@@ -836,7 +836,8 @@
 			{
 				"dataProvider":"{$BasicValue=floodFilter.requestsList}"
 			},
-			"dataProvider":"{$BasicValue=floodFilter.requestsList}"
+			"dataProvider":"{$BasicValue=floodFilter.requestsList}",
+			"validator":"notNull"
 		},
 		{
 			"name":"maxRequestsPerSecond",
@@ -1000,7 +1001,7 @@
 	"tooltip":"The password corresponding to the above username for the database connection",
 	"category":"Database Manager",
 	"type":"TextInput",
-	"value":"{$BasicValue=databaseManager.password}"
+	"value":"{$BasicValue=databaseManager.pwdPlaceholder}"
 },
 
 // TEST SQL

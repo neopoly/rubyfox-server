@@ -333,7 +333,7 @@
 {
 	"name":"groups",
 	"label":"Room Groups",
-	"tooltip":"List of available Room Group names",
+	"tooltip":"List of active Room Groups (Groups containing at least 1 Room)",
 	"category":"Runtime Zone Settings",
 	"type":"DataGrid",
 	"componentParams": // DEPRECATED

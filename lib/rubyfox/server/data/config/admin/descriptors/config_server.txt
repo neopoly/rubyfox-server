@@ -162,15 +162,10 @@
 	"tooltip":"[ADVANCED] Adjust the thread pool size for the System Scheduler",
 	"type":"NumericStepper",
 	"value":{$BasicValue=serverSettings.schedulerThreadPoolSize},
-	"componentParams": // DEPRECATED
-	{
-		"minimum":1,
-		"maximum":10000
-	},
 	"attributes":
 	{
 		"min":1,
-		"max":10000
+		"max":1000
 	}
 },
 
@@ -471,6 +466,16 @@
 	"value":{$BasicValue=webServer.isXForwardedForActive}
 },
 
+// ENABLE X-FORWARDED-FOR DIRECTIVE
+{
+	"name":"webServer.isCFHeaderActive",
+	"label":"Enable CF-Connecting-IP",
+	"tooltip":"Enable CloudFlare's CF-Connecting-IP header. This allows to detect the original IP address of the remote client when SFS is behind a CloudFlare proxy",
+	"category":"Web Server",
+	"type":"CheckBox",
+	"value":{$BasicValue=webServer.isCFHeaderActive}
+},
+
 // ALLOWED WEBSOCKET ORIGINS
 {
 	"name":"webServer.allowedWebsocketOrigins",
@@ -492,6 +497,28 @@
 	"listValues":{$List=allowedWebsocketOrigins, instance=webServer, createField=origin}
 },
 
+// CUSTOM HTTP HEADERS
+{
+	"name":"webServer.customHttpHeaders",
+	"label":"Custom HTTP Headers",
+	"tooltip":"A list of custom HTTP headers to be extracted when the client connects via Websocket or BlueBox. They can be later read via Extension from the relative Session object.",
+	"category":"Web server",
+	"type":"DataGrid",
+	"defaultListItem":
+	[
+		{
+			"name":"header",
+			"label":"HTTP header names",
+			"tooltip":"Name of the header to extract",
+			"type":"TextInput",
+			"value":"",
+			"validator":"notNull"
+		}
+	],
+	"listValues":{$List=customHttpHeaders, instance=webServer, createField=header}
+},
+
+
 // TOMCAT STATUS ACCESS
 {
 	"name":"webServer.tomcatUsers",
@@ -502,6 +529,11 @@
 	"defaultListItem":
 	[
 		{
+			"name":"id",
+			"value":-1,
+			"edit":false
+		},
+		{
 			"name":"username",
 			"label":"Username",
 			"tooltip":"Tomcat's username",
@@ -510,7 +542,7 @@
 			"validator":"notNull"
 		},
 		{
-			"name":"password",
+			"name":"newPassword",
 			"label":"Password",
 			"tooltip":"Tomcat's password",
 			"type":"TextInput",
@@ -526,8 +558,9 @@
 			}
 		}
 	],
-	"listValues":{$List=tomcatUsers, instance=webServer, fields=username;password},
-	"clazz":"TomcatUser"
+	"listValues":{$List=tomcatUsers, instance=webServer, fields=id;username;newPassword},
+	"clazz":"TomcatUser",
+	"autoIncrement":"id"
 },
 
 // BLUEBOX POLLING TIMEOUT
@@ -572,6 +605,57 @@
 	{
 		"min":20,
 		"max":100
+	}
+},
+
+// UPLOAD COOLDOWN TIME
+{
+	"name":"webServer.uploadCooldownSec",
+	"label":"Upload Cooldown Seconds",
+	"tooltip":"The number of seconds between two uploads (0 = no cooldown). Upload requests sent too early will be refused",
+	"category":"Web Server",
+	"type":"NumericStepper",
+	"value":{$BasicValue=webServer.uploadCooldownSec},
+	"attributes":
+	{
+		"min":0,
+		"max":100000
+	},
+	"separator":
+	{
+		"pos":"before",
+		"text":"\n<b>Upload Settings</b>"
+	}
+},
+
+// UPLOAD MAX REQ PER USER
+{
+	"name":"webServer.maxUploadsPerUser",
+	"label":"Max uploads per User",
+	"tooltip":"The maximum number of uploads available to each User. NOTE: This is not intended across all sessions, but only the current one",
+	"category":"Web Server",
+	"type":"NumericStepper",
+	"value":{$BasicValue=webServer.maxUploadsPerUser},
+	"attributes":
+	{
+		"min":1,
+		"max":10000
+	}
+},
+
+
+// UPLOAD MAX REFUSED UPLOADS
+{
+	"name":"webServer.maxRefusedUploads",
+	"label":"Max refused uploads",
+	"tooltip":"The maximum number of refused uploads per User. When the value is exceeded the User gets kicked out for spamming",
+	"category":"Web Server",
+	"type":"NumericStepper",
+	"value":{$BasicValue=webServer.maxRefusedUploads},
+	"attributes":
+	{
+		"min":1,
+		"max":10
 	}
 },
 
@@ -662,7 +746,7 @@
 	"tooltip":"The SMTP server account password",
 	"category":"Mailer",
 	"type":"TextInput",
-	"value":"{$BasicValue=mailer.mailPass}",
+	"value":"{$BasicValue=mailer.pwdPlaceholder}",
 	"componentParams": // DEPRECATED
 	{
 		"displayAsPassword":true
@@ -698,6 +782,11 @@
 	"defaultListItem":
 	[
 		{
+			"name":"id",
+			"value":-1,
+			"edit":false
+		},
+		{
 			"name":"login",
 			"label":"Login",
 			"tooltip":"Administrator's username",
@@ -706,7 +795,7 @@
 			"validator":"notNull"
 		},
 		{
-			"name":"password",
+			"name":"newPassword",
 			"label":"Password",
 			"tooltip":"Administrator's password",
 			"type":"TextInput",
@@ -741,9 +830,22 @@
 			"dataProvider":"{$BasicValue=adminHelper.allModules}"
 		}
 	],
-	"listValues":{$List=administrators, instance=remoteAdmin, fields=login;password;allowHalt;disabledModulesString},
+	"listValues":{$List=administrators, instance=remoteAdmin, fields=id;login;newPassword;allowHalt;disabledModulesString},
 	"clazz":"AdminUser",
-	"denyEmpty":true
+	"denyEmpty":true,
+	"autoIncrement":"id"
+},
+
+// ENABLE PASSWORD HASHING
+{
+	"name":"remoteAdmin.hashPasswords",
+	"label":"Enable password hashing",
+	"tooltip":"Store the administrator passwords in the local configuration as hashes, rather than in clear",
+	"category":"Remote Admin",
+	"immediate":true,
+	"type":"CheckBox",
+	"value":{$BasicValue=remoteAdmin.hashPasswords},
+	"trigger":true
 },
 
 // ALLOWED REMOTE ADDRESSES
